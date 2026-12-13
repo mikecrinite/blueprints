@@ -27,6 +27,20 @@ def parse_day(lines):
         if not clean_line:
             continue
 
+        # check if room is actually empty
+        parts = clean_line.split("-")
+        if len(parts) == 2:
+            # it's just a rank/file and then empty space as per the template
+            continue
+        
+        if len(parts) > 1:
+            empty = True
+            for i in range(1, len(parts)):
+                if not parts[i].isspace():
+                    empty = False
+            if empty:
+                continue
+
         room = parse_room(clean_line)
         rooms[room['rank']].append(room)
     return rooms
@@ -37,9 +51,6 @@ def parse_room(line):
 
     rank = parts[0][0:1]
     file = parts[0][1:2]
-
-    if rank == 'A' and file == 4:
-        print(line)
 
     paintings = parts[1]
 
@@ -53,21 +64,25 @@ def parse_room(line):
 
 def create_grid(dict_vals):
     lines = []
-    for i in range(0,9):
+    for i in range(1,10):
         line = ""
         for item in ['A', 'B', 'C', 'D', 'E']:
             if item != 'A':
                 line += " "
-            letter = ""
-            try:
-                letter = dict_vals[item][i]['letter']
-            except:
-                letter = "*"
+            
+            letter = "*"
+            rooms = dict_vals[item]
+
+            for room in rooms:
+                if room['file'] == str(i):
+                    letter = room['letter']
+
             line += letter
         lines.append(line)
     lines.reverse()
     for line in lines:
         print(line)
+    return lines
 
 def test_parse_room():
     result = parse_room("E1 - TAG/(S)TAG       - BLACK PAWN   - PARLOR (COIN PURSE!)")
@@ -96,7 +111,7 @@ def test_create_grid():
 if __name__ == "__main__":
     test_parse_room()
     test_parse_day()
-    content = prep_content(load_file('day16.text'))
+    content = prep_content(load_file('day18.text'))
     day = parse_day(content)
     #print(json.dumps(day, indent=4))
     result = create_grid(day)
